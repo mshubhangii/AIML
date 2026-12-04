@@ -1,0 +1,176 @@
+print("-"*20)
+
+from pydantic import BaseModel, ValidationError 
+
+class Product(BaseModel):
+    product_id: int
+    name: str = "Ram"
+
+# Optional and non-nullable 
+# what happens when value is not provided in dict 
+value = {
+    "product_id" : "50"
+}
+
+try:
+    p1 = Product(**value)
+    print(p1)
+except ValidationError as e:
+    print(f"Total number of error: {e.error_count()}")
+    for err in e.errors():
+        print(f"Fields : {err['loc']}  , Type : {err['type']} ,  Message: {err['msg']}")
+    
+
+print("-"*20)
+# Optional and non-nullable 
+# what happens if value is None
+value = {
+    "product_id" : "50",
+    "name": None
+}
+
+try:
+    p1 = Product(**value)
+    print(p1)
+except ValidationError as e:
+    print(f"Total number of error: {e.error_count()}")
+    for err in e.errors():
+        print(f"Fields : {err['loc']}  , Type : {err['type']} ,  Message: {err['msg']}")
+
+
+print("-"*20)
+
+from pydantic import BaseModel, ValidationError 
+
+class Product(BaseModel):
+    product_id: int
+    name: str | None = None
+
+# Optional and nullable 
+# what happens when value is not passed
+value = {
+    "product_id" : "50"
+}
+
+try:
+    p1 = Product(**value)
+    print(p1)
+except ValidationError as e:
+    print(f"Total number of error: {e.error_count()}")
+    for err in e.errors():
+        print(f"Fields : {err['loc']}  , Type : {err['type']} ,  Message: {err['msg']}")
+    
+print("-"*20)
+
+from pydantic import BaseModel, ValidationError 
+
+class Product(BaseModel):
+    product_id: int
+    name: str | None = None
+
+# Optional and nullable 
+# what happens if value is None
+value = {
+    "product_id" : "50",
+    "name": None
+}
+
+try:
+    p1 = Product(**value)
+    print(p1)
+except ValidationError as e:
+    print(f"Total number of error: {e.error_count()}")
+    for err in e.errors():
+        print(f"Fields : {err['loc']}  , Type : {err['type']} ,  Message: {err['msg']}")
+
+print("-"*20)
+
+# pydantic does not validate default value by itself.
+class Product(BaseModel):
+    product_id: int = "abc"
+
+p = Product()
+print(p)
+
+print("-"*20 )
+
+from datetime import datetime,UTC
+class BadExample(BaseModel):
+     created_dt: datetime=datetime.now(UTC)
+
+
+b1=BadExample()
+b2=BadExample()
+
+print(b1)
+print(b2)
+
+
+# Correct example
+from uuid import UUID,uuid4
+from pydantic import BaseModel,Field
+
+class GoodExample(BaseModel):
+    request_id: UUID =Field(default_factory=uuid4)
+    created_at: datetime =Field(default_factory=lambda:datetime.now(UTC))
+
+g1=GoodExample()
+g2=GoodExample()
+
+print(g1)
+print(g2)
+
+print(g1.created_at==g2.created_at)
+
+class LLMChatRequest(BaseModel):
+    # Required
+    prompt: str
+
+    # Optional with sensible production defaults
+    model: str = "gpt-4o-mini"
+    temperature: float = 0.7
+    max_tokens: int | None = None          # None = let provider use model default
+    system_prompt: str | None = None       # Optional system instruction
+    stop_sequences: list[str] = Field(default_factory=list)
+
+    # Auto-generated metadata per request
+    trace_id: UUID = Field(default_factory=uuid4)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+req = LLMChatRequest(prompt="Explain RAG in 2 sentences.")
+print(req)
+
+req.stop_sequences.append("hello stop")
+
+print(req)
+
+print("-"*50)
+
+
+class Prompt(BaseModel):
+    text:str=Field(description="User text value")
+    user_id :str =Field(...,description="Caller user id")
+    value:str | None =Field(default=None,description="random value")
+
+print(Prompt(text="abc",user_id="prq",value=None))
+
+print("-"*50)
+# How to validate default value
+
+class validateVal(BaseModel):
+    product_id:int=Field(default="xyz",validate_default=True)
+
+try:
+    validateVal()
+except ValidationError as e:
+    print(e.errors()[0]['msg'])
+
+# Dynamic data assign
+
+class ModelData(BaseModel):
+    model_name:str
+    version :int=1
+    attribute_val:str =Field(default_factory=lambda data:f"{data['model_name']}:{data['version']}")
+
+a=ModelData(model_name='gpt')
+print(a)
