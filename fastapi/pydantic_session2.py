@@ -174,3 +174,17 @@ class ModelData(BaseModel):
 
 a=ModelData(model_name='gpt')
 print(a)
+
+# Question for student
+
+"""
+Create an ExperimentRun(BaseModel) for an ML training tracker with:
+
+experiment_name: str (required, non-nullable)
+parent_run_id: str | None (required key, can be None)
+learning_rate: float = 0.001 (optional, non-nullable)
+run_id: UUID (auto-generated fresh UUID per instance via default_factory)
+metrics: dict[str, float] (defaults to a fresh empty dict {} via default_factory)
+
+Test creating 2 separate runs and verify run1.run_id != run2.run_id!
+"""
