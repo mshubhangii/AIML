@@ -178,13 +178,48 @@ print(a)
 # Question for student
 
 """
-Create an ExperimentRun(BaseModel) for an ML training tracker with:
+Create an ML experiment tracking model ExperimentLog(BaseModel) with exact field rules:
 
-experiment_name: str (required, non-nullable)
-parent_run_id: str | None (required key, can be None)
-learning_rate: float = 0.001 (optional, non-nullable)
-run_id: UUID (auto-generated fresh UUID per instance via default_factory)
-metrics: dict[str, float] (defaults to a fresh empty dict {} via default_factory)
-
-Test creating 2 separate runs and verify run1.run_id != run2.run_id!
+run_id: auto-generated fresh UUID for every instance (Field(default_factory=...))
+created_at: auto-generated fresh UTC datetime for every instance (Field(default_factory=...))
+experiment_name: required, non-nullable str
+parent_run_id: required key, nullable (str | None)
+learning_rate: optional, non-nullable float defaulting to 0.001
+notes: optional, nullable str | None = None
+tags: fresh empty list[str] by default (Field(default_factory=list))
 """
+
+
+from pydantic import BaseModel, Field, ValidationError
+from uuid import UUID, uuid4
+from datetime import datetime, timezone
+
+class ExperimentRun(BaseModel):
+        run_id: UUID = Field(default_factory=uuid4)
+        created_at:datetime=Field(default_factory=lambda:datetime.now(timezone.UTC))
+        experiment_name:str
+        parent_run_id:str|None
+        learning_rate:float=0.001
+        notes:str|None=None
+        tags: list[str] = Field(default_factory=list)
+
+
+
+"""
+Tasks:
+
+1.Create two separate instances:
+log1 = ExperimentLog(experiment_name="baseline_v1", parent_run_id=None)
+log2 = ExperimentLog(experiment_name="tuned_v2", parent_run_id="run-001", notes="Best run")
+"""
+
+log1=ExperimentRun(experiment_name="baseline_v1",parent_run_id=None)
+
+log2=ExperimentRun(experiment_name="tuned_v2",parent_run_id="run-001",notes="Best run")
+
+print(log1)
+print(log2)
+
+# 2.Assert/prove log1.run_id != log2.run_id and log1.tags is not log2.tags.
+
+
